@@ -5,6 +5,8 @@ using OpenIddict.EntityFrameworkCore;
 using SSO.Data;
 using SSO.Models;
 
+DotNetEnv.Env.Load();
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
