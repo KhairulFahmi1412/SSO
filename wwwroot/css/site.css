@@ -20,3 +20,11 @@ html {
 body {
   margin-bottom: 60px;
 }
+
+/* Open Other Sites dropdown on hover */
+@media (min-width: 576px) {
+    .other-sites-dropdown:hover > .dropdown-menu {
+        display: block;
+        margin-top: 0;
+    }
+}
