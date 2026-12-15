@@ -269,5 +269,63 @@ public class UsersController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpGet]
+    public async Task<IActionResult> ResetPassword(string id)
+    {
+        if (string.IsNullOrEmpty(id))
+            return NotFound();
 
+        var user = await _userManager.FindByIdAsync(id);
+
+        if (user == null)
+            return NotFound();
+
+        return View(user);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResetPassword(
+        string id,
+        string newPassword,
+        string confirmPassword)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+
+        if (user == null)
+            return NotFound();
+
+        if (string.IsNullOrWhiteSpace(newPassword) ||
+            string.IsNullOrWhiteSpace(confirmPassword))
+        {
+            ModelState.AddModelError("", "All fields are required.");
+            return View(user);
+        }
+
+        if (newPassword != confirmPassword)
+        {
+            ModelState.AddModelError("", "The passwords do not match.");
+            return View(user);
+        }
+
+        var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+        var result = await _userManager.ResetPasswordAsync(
+            user,
+            token,
+            newPassword);
+
+        if (result.Succeeded)
+        {
+            TempData["Success"] = $"Password for {user.UserName} has been reset.";
+            return RedirectToAction(nameof(Details), new { id = user.Id });
+        }
+
+        foreach (var error in result.Errors)
+        {
+            ModelState.AddModelError("", error.Description);
+        }
+
+        return View(user);
+    }
 }

@@ -57,6 +57,12 @@
                     Edit User
                 </a>
 
+                <a asp-action="ResetPassword"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-outline-danger">
+                    Reset Password
+                </a>
+
                 <a asp-action="Index"
                    class="btn btn-outline-secondary">
                     Back to List
