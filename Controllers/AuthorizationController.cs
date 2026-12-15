@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using OpenIddict.Abstractions;
 using OpenIddict.Server.AspNetCore;
 using SSO.Models;
+using System.Security.Claims;
 
 namespace SSO.Controllers;
 
@@ -57,6 +58,15 @@ public class AuthorizationController : Controller
 
         // Create the claims principal
         var principal = await _claimsPrincipalFactory.CreateAsync(user);
+
+        // Ensure the required OpenID Connect subject claim exists
+        var userId = await _userManager.GetUserIdAsync(user);
+
+        var identity = (ClaimsIdentity)principal.Identity!;
+
+        identity.SetClaim(
+            OpenIddictConstants.Claims.Subject,
+            userId);
 
         // Set claim destinations
         foreach (var claim in principal.Claims)
