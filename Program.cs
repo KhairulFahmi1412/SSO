@@ -36,10 +36,43 @@ builder.Services
     .AddDefaultTokenProviders();
 
 builder.Services.AddOpenIddict()
+
+    // OpenIddict Core
     .AddCore(options =>
     {
         options.UseEntityFrameworkCore()
                .UseDbContext<ApplicationDbContext>();
+    })
+
+    // OpenIddict Server
+    .AddServer(options =>
+    {
+        options.SetIssuer(new Uri("https://sso.kaifahmi.dev/"));
+
+        // Enable the authorization and token endpoints.
+        options.SetAuthorizationEndpointUris("/connect/authorize");
+        options.SetTokenEndpointUris("/connect/token");
+
+        // Enable Authorization Code Flow.
+        options.AllowAuthorizationCodeFlow();
+
+        // Require Proof Key for Code Exchange (PKCE).
+        options.RequireProofKeyForCodeExchange();
+
+        options.RegisterScopes(
+            OpenIddict.Abstractions.OpenIddictConstants.Scopes.OpenId,
+            OpenIddict.Abstractions.OpenIddictConstants.Scopes.Profile,
+            OpenIddict.Abstractions.OpenIddictConstants.Scopes.Email
+        );
+
+        // Development certificates
+        options.AddDevelopmentSigningCertificate();
+        options.AddDevelopmentEncryptionCertificate();
+
+        // Register ASP.NET Core host integration.
+        options.UseAspNetCore()
+               .EnableAuthorizationEndpointPassthrough()
+               .EnableTokenEndpointPassthrough();
     });
 
 var app = builder.Build();

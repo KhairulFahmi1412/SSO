@@ -1,5 +1,6 @@
 ﻿
 using Microsoft.AspNetCore.Identity;
+using OpenIddict.Abstractions;
 using SSO.Models;
 
 namespace SSO.Data;
@@ -15,6 +16,9 @@ public static class IdentitySeeder
 
         var userManager = scope.ServiceProvider
             .GetRequiredService<UserManager<ApplicationUser>>();
+
+        var applicationManager = scope.ServiceProvider
+            .GetRequiredService<IOpenIddictApplicationManager>();
 
         // Read administrator credentials from environment variables
         var adminEmail = Environment.GetEnvironmentVariable("SSO_ADMIN_EMAIL");
@@ -82,6 +86,62 @@ public static class IdentitySeeder
                     "Failed to assign Admin role: " +
                     string.Join(", ", result.Errors.Select(e => e.Description)));
             }
+        }
+
+        // Register PAL as an OpenIddict client
+        var existingApplication = await applicationManager
+            .FindByClientIdAsync("pal");
+
+        if (existingApplication == null)
+        {
+            var clientSecret = Environment.GetEnvironmentVariable(
+                "PAL_OIDC_CLIENT_SECRET");
+
+            if (string.IsNullOrWhiteSpace(clientSecret))
+            {
+                throw new InvalidOperationException(
+                    "Missing PAL_OIDC_CLIENT_SECRET environment variable.");
+            }
+
+            var descriptor = new OpenIddictApplicationDescriptor
+            {
+                ClientId = "pal",
+                ClientSecret = clientSecret,
+                DisplayName = "Player Avoid List",
+                ClientType = OpenIddictConstants.ClientTypes.Confidential
+            };
+
+            // Redirect URI
+            descriptor.RedirectUris.Add(
+                new Uri("https://pal.kaifahmi.dev/signin-oidc"));
+
+            // Permissions
+            descriptor.Permissions.Add(
+                OpenIddictConstants.Permissions.Endpoints.Authorization);
+
+            descriptor.Permissions.Add(
+                OpenIddictConstants.Permissions.Endpoints.Token);
+
+            descriptor.Permissions.Add(
+                OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode);
+
+            descriptor.Permissions.Add(
+                OpenIddictConstants.Permissions.ResponseTypes.Code);
+
+            descriptor.Permissions.Add(
+                OpenIddictConstants.Permissions.Scopes.Profile);
+
+            descriptor.Permissions.Add(
+                OpenIddictConstants.Permissions.Scopes.Email);
+
+            descriptor.Permissions.Add(
+                OpenIddictConstants.Permissions.Prefixes.Scope + "openid");
+
+            // Require PKCE
+            descriptor.Requirements.Add(
+                OpenIddictConstants.Requirements.Features.ProofKeyForCodeExchange);
+
+            await applicationManager.CreateAsync(descriptor);
         }
     }
 }
