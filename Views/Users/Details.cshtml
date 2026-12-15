@@ -1,0 +1,68 @@
+﻿@model SSO.Models.ApplicationUser
+
+@{
+    ViewData["Title"] = "User Details";
+}
+
+<div class="container">
+    <div class="mb-4">
+        <h2>User Details</h2>
+        <p class="text-muted">View account information.</p>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <dl class="row mb-4">
+                <dt class="col-sm-3">User ID</dt>
+                <dd class="col-sm-9 text-break">@Model.Id</dd>
+
+                <dt class="col-sm-3">Username</dt>
+                <dd class="col-sm-9">@Model.UserName</dd>
+
+                <dt class="col-sm-3">Email</dt>
+                <dd class="col-sm-9">@Model.Email</dd>
+
+                <dt class="col-sm-3">Role</dt>
+                <dd class="col-sm-9">
+                    @if (ViewBag.UserRole == "Admin")
+                    {
+                        <span class="badge bg-primary">Admin</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">
+                            @ViewBag.UserRole
+                        </span>
+                    }
+                </dd>
+
+                <dt class="col-sm-3">Email Confirmed</dt>
+                <dd class="col-sm-9">
+                    @if (Model.EmailConfirmed)
+                    {
+                        <span class="badge bg-success">Confirmed</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Pending</span>
+                    }
+                </dd>
+            </dl>
+
+            <div class="d-flex gap-2">
+                <a asp-action="Edit"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-primary">
+                    Edit User
+                </a>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Back to List
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
