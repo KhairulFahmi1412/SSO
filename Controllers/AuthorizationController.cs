@@ -68,15 +68,34 @@ public class AuthorizationController : Controller
             OpenIddictConstants.Claims.Subject,
             userId);
 
-        // Set claim destinations
+        // Set claim destinations selectively
         foreach (var claim in principal.Claims)
         {
-            claim.SetDestinations(
-                OpenIddictConstants.Destinations.AccessToken,
-                OpenIddictConstants.Destinations.IdentityToken
-            );
-        }
+            var destinations = new List<string>();
 
+            if (claim.Type == OpenIddictConstants.Claims.Subject)
+            {
+                destinations.Add(
+                    OpenIddictConstants.Destinations.IdentityToken);
+
+                destinations.Add(
+                    OpenIddictConstants.Destinations.AccessToken);
+            }
+            else if (claim.Type == ClaimTypes.Name &&
+                     principal.HasScope(OpenIddictConstants.Scopes.Profile))
+            {
+                destinations.Add(
+                    OpenIddictConstants.Destinations.IdentityToken);
+            }
+            else if (claim.Type == ClaimTypes.Email &&
+                     principal.HasScope(OpenIddictConstants.Scopes.Email))
+            {
+                destinations.Add(
+                    OpenIddictConstants.Destinations.IdentityToken);
+            }
+
+            claim.SetDestinations(destinations);
+        }
         // Set the requested scopes
         principal.SetScopes(request.GetScopes());
 
@@ -91,7 +110,17 @@ public class AuthorizationController : Controller
     [HttpPost("~/connect/userinfo")]
     public async Task<IActionResult> UserInfo()
     {
-        var user = await _userManager.GetUserAsync(User);
+        // Retrieve the subject claim from the access token
+        var userId = User.FindFirst(
+            OpenIddictConstants.Claims.Subject)?.Value;
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized();
+        }
+
+        // Find the Identity user using their subject ID
+        var user = await _userManager.FindByIdAsync(userId);
 
         if (user == null)
         {
@@ -100,17 +129,18 @@ public class AuthorizationController : Controller
 
         var claims = new Dictionary<string, object>
         {
-            [OpenIddictConstants.Claims.Subject] =
-                await _userManager.GetUserIdAsync(user)
+            [OpenIddictConstants.Claims.Subject] = userId
         };
 
-        if (User.HasClaim(OpenIddictConstants.Claims.Profile, ""))
+        // Only return profile information if the profile scope was granted
+        if (User.HasScope(OpenIddictConstants.Scopes.Profile))
         {
             claims[OpenIddictConstants.Claims.Name] =
                 await _userManager.GetUserNameAsync(user) ?? "";
         }
 
-        if (User.HasClaim(OpenIddictConstants.Claims.Email, ""))
+        // Only return email if the email scope was granted
+        if (User.HasScope(OpenIddictConstants.Scopes.Email))
         {
             claims[OpenIddictConstants.Claims.Email] =
                 await _userManager.GetEmailAsync(user) ?? "";
