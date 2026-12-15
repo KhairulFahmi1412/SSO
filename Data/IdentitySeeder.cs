@@ -116,12 +116,21 @@ public static class IdentitySeeder
         descriptor.RedirectUris.Add(
             new Uri("https://localhost:7131/signin-oidc"));
 
+        descriptor.PostLogoutRedirectUris.Add(
+            new Uri("https://pal.kaifahmi.dev/signout-callback-oidc"));
+
+        descriptor.PostLogoutRedirectUris.Add(
+            new Uri("https://localhost:7131/signout-callback-oidc"));
+
         // Permissions
         descriptor.Permissions.Add(
             OpenIddictConstants.Permissions.Endpoints.Authorization);
 
         descriptor.Permissions.Add(
             OpenIddictConstants.Permissions.Endpoints.Token);
+
+        descriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Endpoints.EndSession);
 
         descriptor.Permissions.Add(
             OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode);

@@ -65,6 +65,7 @@ builder.Services.AddOpenIddict()
         options.SetTokenEndpointUris("/connect/token");
 
         options.SetUserInfoEndpointUris("/connect/userinfo");
+        options.SetEndSessionEndpointUris("/connect/endsession");
 
         // Enable Authorization Code Flow.
         options.AllowAuthorizationCodeFlow();
@@ -85,7 +86,8 @@ builder.Services.AddOpenIddict()
         // Register ASP.NET Core host integration.
         options.UseAspNetCore()
                .EnableAuthorizationEndpointPassthrough()
-               .EnableUserInfoEndpointPassthrough();
+               .EnableUserInfoEndpointPassthrough()
+               .EnableEndSessionEndpointPassthrough();
     });
 
 var app = builder.Build();

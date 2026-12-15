@@ -15,13 +15,16 @@ public class AuthorizationController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IUserClaimsPrincipalFactory<ApplicationUser> _claimsPrincipalFactory;
+    private readonly SignInManager<ApplicationUser> _signInManager;
 
     public AuthorizationController(
         UserManager<ApplicationUser> userManager,
-        IUserClaimsPrincipalFactory<ApplicationUser> claimsPrincipalFactory)
+        IUserClaimsPrincipalFactory<ApplicationUser> claimsPrincipalFactory,
+        SignInManager<ApplicationUser> signInManager)
     {
         _userManager = userManager;
         _claimsPrincipalFactory = claimsPrincipalFactory;
+        _signInManager = signInManager;
     }
 
     [HttpGet("~/connect/authorize")]
@@ -147,5 +150,15 @@ public class AuthorizationController : Controller
         }
 
         return Ok(claims);
+    }
+
+    [HttpGet("~/connect/endsession")]
+    [HttpPost("~/connect/endsession")]
+    public async Task<IActionResult> EndSession()
+    {
+        await _signInManager.SignOutAsync();
+
+        return SignOut(
+            OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
     }
 }
