@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using OpenIddict.EntityFrameworkCore;
 using SSO.Data;
 using SSO.Models;
+using System.Security.Cryptography.X509Certificates;
 
 DotNetEnv.Env.Load();
 
@@ -90,9 +91,26 @@ builder.Services.AddOpenIddict()
             OpenIddict.Abstractions.OpenIddictConstants.Scopes.Email
         );
 
-        // Development certificates
-        options.AddDevelopmentSigningCertificate();
-        options.AddDevelopmentEncryptionCertificate();
+        if (builder.Environment.IsDevelopment())
+        {
+            options.AddDevelopmentSigningCertificate();
+            options.AddDevelopmentEncryptionCertificate();
+        }
+        else
+        {
+            var signingCertificate = new X509Certificate2(
+                Path.Combine(builder.Environment.ContentRootPath, "certificates", "signing.pfx"),
+                builder.Configuration["SSO_SIGNING_CERT_PASSWORD"],
+                X509KeyStorageFlags.EphemeralKeySet);
+
+            var encryptionCertificate = new X509Certificate2(
+                Path.Combine(builder.Environment.ContentRootPath, "certificates", "encryption.pfx"),
+                builder.Configuration["SSO_ENCRYPTION_CERT_PASSWORD"],
+                X509KeyStorageFlags.EphemeralKeySet);
+
+            options.AddSigningCertificate(signingCertificate);
+            options.AddEncryptionCertificate(encryptionCertificate);
+        }
 
         // Register ASP.NET Core host integration.
         options.UseAspNetCore()
