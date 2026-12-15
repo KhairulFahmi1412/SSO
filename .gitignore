@@ -363,3 +363,6 @@ MigrationBackup/
 FodyWeavers.xsd
 
 .env
+
+# Production certificates
+certificates/
