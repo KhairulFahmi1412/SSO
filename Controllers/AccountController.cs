@@ -82,4 +82,67 @@ public class AccountController : Controller
 
         return RedirectToAction("Login", "Account");
     }
+
+    [HttpGet]
+    public IActionResult ChangePassword()
+    {
+        if (User.Identity?.IsAuthenticated != true)
+            return RedirectToAction(nameof(Login));
+
+        return View();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangePassword(
+        string currentPassword,
+        string newPassword,
+        string confirmPassword)
+    {
+        if (User.Identity?.IsAuthenticated != true)
+            return RedirectToAction(nameof(Login));
+
+        if (string.IsNullOrWhiteSpace(currentPassword) ||
+            string.IsNullOrWhiteSpace(newPassword) ||
+            string.IsNullOrWhiteSpace(confirmPassword))
+        {
+            ModelState.AddModelError("", "All fields are required.");
+            return View();
+        }
+
+        if (newPassword != confirmPassword)
+        {
+            ModelState.AddModelError(
+                "confirmPassword",
+                "The new passwords do not match.");
+
+            return View();
+        }
+
+        var user = await _signInManager.UserManager.GetUserAsync(User);
+
+        if (user == null)
+            return RedirectToAction(nameof(Login));
+
+        var result = await _signInManager.UserManager.ChangePasswordAsync(
+            user,
+            currentPassword,
+            newPassword);
+
+        if (result.Succeeded)
+        {
+            await _signInManager.RefreshSignInAsync(user);
+
+            TempData["Success"] = "Your password has been changed successfully.";
+
+            return RedirectToAction(nameof(ChangePassword));
+        }
+
+        foreach (var error in result.Errors)
+        {
+            ModelState.AddModelError("", error.Description);
+        }
+
+        return View();
+    }
 }
