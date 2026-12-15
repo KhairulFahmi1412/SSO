@@ -92,56 +92,65 @@ public static class IdentitySeeder
         var existingApplication = await applicationManager
             .FindByClientIdAsync("pal");
 
-        if (existingApplication == null)
-        {
-            var clientSecret = Environment.GetEnvironmentVariable(
+        var clientSecret = Environment.GetEnvironmentVariable(
                 "PAL_OIDC_CLIENT_SECRET");
 
-            if (string.IsNullOrWhiteSpace(clientSecret))
-            {
-                throw new InvalidOperationException(
-                    "Missing PAL_OIDC_CLIENT_SECRET environment variable.");
-            }
+        if (string.IsNullOrWhiteSpace(clientSecret))
+        {
+            throw new InvalidOperationException(
+                "Missing PAL_OIDC_CLIENT_SECRET environment variable.");
+        }
 
-            var descriptor = new OpenIddictApplicationDescriptor
-            {
-                ClientId = "pal",
-                ClientSecret = clientSecret,
-                DisplayName = "Player Avoid List",
-                ClientType = OpenIddictConstants.ClientTypes.Confidential
-            };
+        var descriptor = new OpenIddictApplicationDescriptor
+        {
+            ClientId = "pal",
+            ClientSecret = clientSecret,
+            DisplayName = "Player Avoid List",
+            ClientType = OpenIddictConstants.ClientTypes.Confidential
+        };
 
-            // Redirect URI
-            descriptor.RedirectUris.Add(
-                new Uri("https://pal.kaifahmi.dev/signin-oidc"));
+        // Redirect URI
+        descriptor.RedirectUris.Add(
+            new Uri("https://pal.kaifahmi.dev/signin-oidc"));
 
-            // Permissions
-            descriptor.Permissions.Add(
-                OpenIddictConstants.Permissions.Endpoints.Authorization);
+        descriptor.RedirectUris.Add(
+            new Uri("https://localhost:7131/signin-oidc"));
 
-            descriptor.Permissions.Add(
-                OpenIddictConstants.Permissions.Endpoints.Token);
+        // Permissions
+        descriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Endpoints.Authorization);
 
-            descriptor.Permissions.Add(
-                OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode);
+        descriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Endpoints.Token);
 
-            descriptor.Permissions.Add(
-                OpenIddictConstants.Permissions.ResponseTypes.Code);
+        descriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode);
 
-            descriptor.Permissions.Add(
-                OpenIddictConstants.Permissions.Scopes.Profile);
+        descriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.ResponseTypes.Code);
 
-            descriptor.Permissions.Add(
-                OpenIddictConstants.Permissions.Scopes.Email);
+        descriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Scopes.Profile);
 
-            descriptor.Permissions.Add(
-                OpenIddictConstants.Permissions.Prefixes.Scope + "openid");
+        descriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Scopes.Email);
 
-            // Require PKCE
-            descriptor.Requirements.Add(
-                OpenIddictConstants.Requirements.Features.ProofKeyForCodeExchange);
+        descriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Prefixes.Scope + "openid");
 
+        // Require PKCE
+        descriptor.Requirements.Add(
+            OpenIddictConstants.Requirements.Features.ProofKeyForCodeExchange);
+
+        if (existingApplication == null)
+        {
             await applicationManager.CreateAsync(descriptor);
+        }
+        else
+        {
+            await applicationManager.UpdateAsync(
+                existingApplication,
+                descriptor);
         }
     }
 }

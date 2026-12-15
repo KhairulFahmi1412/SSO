@@ -9,6 +9,13 @@ DotNetEnv.Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor |
+        Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto;
+});
+
 builder.Services.AddControllersWithViews();
 
 // PostgreSQL and OpenIddict database integration
@@ -47,11 +54,17 @@ builder.Services.AddOpenIddict()
     // OpenIddict Server
     .AddServer(options =>
     {
-        options.SetIssuer(new Uri("https://sso.kaifahmi.dev/"));
+        var issuer = builder.Environment.IsDevelopment()
+            ? "https://localhost:7227/"
+            : "https://sso.kaifahmi.dev/";
+
+        options.SetIssuer(new Uri(issuer));
 
         // Enable the authorization and token endpoints.
         options.SetAuthorizationEndpointUris("/connect/authorize");
         options.SetTokenEndpointUris("/connect/token");
+
+        options.SetUserInfoEndpointUris("/connect/userinfo");
 
         // Enable Authorization Code Flow.
         options.AllowAuthorizationCodeFlow();
@@ -72,10 +85,12 @@ builder.Services.AddOpenIddict()
         // Register ASP.NET Core host integration.
         options.UseAspNetCore()
                .EnableAuthorizationEndpointPassthrough()
-               .EnableTokenEndpointPassthrough();
+               .EnableUserInfoEndpointPassthrough();
     });
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 await IdentitySeeder.SeedAsync(app.Services);
 
