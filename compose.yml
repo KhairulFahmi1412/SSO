@@ -1,0 +1,50 @@
+
+services:
+  sso:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sso
+    restart: unless-stopped
+    ports:
+      - "8082:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      SSO_ADMIN_EMAIL: ${SSO_ADMIN_EMAIL}
+      SSO_ADMIN_PASSWORD: ${SSO_ADMIN_PASSWORD}
+      SSO_ADMIN_USERNAME: ${SSO_ADMIN_USERNAME}
+      PAL_OIDC_CLIENT_SECRET: ${PAL_OIDC_CLIENT_SECRET}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - cloudflare-network
+    volumes:
+      - sso-data-protection-keys:/root/.aspnet/DataProtection-Keys
+
+  db:
+    image: postgres:16-alpine
+    container_name: sso-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - sso-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cloudflare-network
+
+volumes:
+  sso-postgres-data:
+  sso-data-protection-keys:    
+
+networks:
+  cloudflare-network:
+    external: true

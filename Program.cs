@@ -94,6 +94,15 @@ var app = builder.Build();
 
 app.UseForwardedHeaders();
 
+// Apply database migrations
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider
+        .GetRequiredService<ApplicationDbContext>();
+
+    await dbContext.Database.MigrateAsync();
+}
+
 await IdentitySeeder.SeedAsync(app.Services);
 
 if (!app.Environment.IsDevelopment())
