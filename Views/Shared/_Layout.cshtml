@@ -28,10 +28,10 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
-                <div class="collapse navbar-collapse position-relative" id="ssoNavbar">
+                <div class="collapse navbar-collapse" id="ssoNavbar">
 
                     <!-- Center Group -->
-                    <div class="navbar-nav position-absolute start-50 translate-middle-x align-items-center flex-row">
+                    <div class="navbar-nav mx-auto align-items-center flex-column flex-sm-row">
 
                         <!-- Brand -->
                         <a class="navbar-brand d-flex align-items-center gap-2 mb-0"
@@ -61,8 +61,8 @@
                                     <li>
                                         <a class="dropdown-item"
                                            href="@(Environment.IsDevelopment()
-                                                                                  ? "https://localhost:7131"
-                                                                                  : "https://pal.kaifahmi.dev")">
+                                                                          ? "https://localhost:7131"
+                                                                          : "https://pal.kaifahmi.dev")">
                                         Player Avoid List
                                     </a>
                                 </li>
@@ -82,7 +82,7 @@
                     </div>
 
                     <!-- Right Group -->
-                    <ul class="navbar-nav ms-auto align-items-center">
+                    <ul class="navbar-nav ms-sm-auto align-items-center flex-column flex-sm-row">
 
                         @if (User.Identity?.IsAuthenticated == true)
                         {
