@@ -52,8 +52,9 @@ public static class IdentitySeeder
             }
         }
 
-        // Find the initial administrator by email
-        var admin = await userManager.FindByEmailAsync(adminEmail);
+        // Find any existing administrator
+        var admins = await userManager.GetUsersInRoleAsync("Admin");
+        var admin = admins.FirstOrDefault();
 
         // Create the administrator only if the account doesn't exist
         if (admin == null)
