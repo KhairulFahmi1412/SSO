@@ -89,7 +89,10 @@ builder.Services.AddOpenIddict()
         options.RegisterScopes(
             OpenIddict.Abstractions.OpenIddictConstants.Scopes.OpenId,
             OpenIddict.Abstractions.OpenIddictConstants.Scopes.Profile,
-            OpenIddict.Abstractions.OpenIddictConstants.Scopes.Email
+            OpenIddict.Abstractions.OpenIddictConstants.Scopes.Email,
+
+
+              "roles"
         );
 
         if (builder.Environment.IsDevelopment())

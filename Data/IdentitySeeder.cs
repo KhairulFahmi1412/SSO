@@ -146,6 +146,9 @@ public static class IdentitySeeder
             OpenIddictConstants.Permissions.Scopes.Email);
 
         descriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Prefixes.Scope + "roles");
+
+        descriptor.Permissions.Add(
             OpenIddictConstants.Permissions.Prefixes.Scope + "openid");
 
         // Require PKCE
@@ -213,6 +216,9 @@ public static class IdentitySeeder
 
         cctvDescriptor.Permissions.Add(
             OpenIddictConstants.Permissions.Scopes.Email);
+
+        cctvDescriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Prefixes.Scope + "roles");
 
         cctvDescriptor.Permissions.Add(
             OpenIddictConstants.Permissions.Prefixes.Scope + "openid");

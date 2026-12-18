@@ -62,14 +62,25 @@ public class AuthorizationController : Controller
         // Create the claims principal
         var principal = await _claimsPrincipalFactory.CreateAsync(user);
 
-        // Ensure the required OpenID Connect subject claim exists
-        var userId = await _userManager.GetUserIdAsync(user);
+        // Add the user's Identity roles as claims
+        var roles = await _userManager.GetRolesAsync(user);
 
         var identity = (ClaimsIdentity)principal.Identity!;
+
+        foreach (var role in roles)
+        {
+            identity.AddClaim(new Claim("role", role));
+        }
+
+        // Ensure the required OpenID Connect subject claim exists
+        var userId = await _userManager.GetUserIdAsync(user);
 
         identity.SetClaim(
             OpenIddictConstants.Claims.Subject,
             userId);
+
+        // Set the requested scopes before assigning claim destinations
+        principal.SetScopes(request.GetScopes());
 
         // Set claim destinations selectively
         foreach (var claim in principal.Claims)
@@ -96,11 +107,17 @@ public class AuthorizationController : Controller
                 destinations.Add(
                     OpenIddictConstants.Destinations.IdentityToken);
             }
+            else if (claim.Type == "role" &&
+         principal.HasScope("roles"))
+            {
+                destinations.Add(
+                    OpenIddictConstants.Destinations.IdentityToken);
+            }
 
             claim.SetDestinations(destinations);
         }
         // Set the requested scopes
-        principal.SetScopes(request.GetScopes());
+        //principal.SetScopes(request.GetScopes());
 
         // Return the authenticated principal to OpenIddict
         return SignIn(
