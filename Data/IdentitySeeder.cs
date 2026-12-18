@@ -162,5 +162,74 @@ public static class IdentitySeeder
                 existingApplication,
                 descriptor);
         }
+
+        //Registering CCTV 
+        // Register CCTVMonitoring as an OpenIddict client
+        var cctvApplication = await applicationManager
+            .FindByClientIdAsync("cctv-monitoring");
+
+        var cctvClientSecret = Environment.GetEnvironmentVariable(
+            "CCTV_OIDC_CLIENT_SECRET");
+
+        if (string.IsNullOrWhiteSpace(cctvClientSecret))
+        {
+            throw new InvalidOperationException(
+                "Missing CCTV_OIDC_CLIENT_SECRET environment variable.");
+        }
+
+        var cctvDescriptor = new OpenIddictApplicationDescriptor
+        {
+            ClientId = "cctv-monitoring",
+            ClientSecret = cctvClientSecret,
+            DisplayName = "CCTV Monitoring",
+            ClientType = OpenIddictConstants.ClientTypes.Confidential
+        };
+
+        // Redirect URI
+        cctvDescriptor.RedirectUris.Add(
+            new Uri("https://localhost:7153/signin-oidc"));
+
+        cctvDescriptor.PostLogoutRedirectUris.Add(
+            new Uri("https://localhost:7153/signout-callback-oidc"));
+
+        // Permissions
+        cctvDescriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Endpoints.Authorization);
+
+        cctvDescriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Endpoints.Token);
+
+        cctvDescriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Endpoints.EndSession);
+
+        cctvDescriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode);
+
+        cctvDescriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.ResponseTypes.Code);
+
+        cctvDescriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Scopes.Profile);
+
+        cctvDescriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Scopes.Email);
+
+        cctvDescriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Prefixes.Scope + "openid");
+
+        // Require PKCE
+        cctvDescriptor.Requirements.Add(
+            OpenIddictConstants.Requirements.Features.ProofKeyForCodeExchange);
+
+        if (cctvApplication == null)
+        {
+            await applicationManager.CreateAsync(cctvDescriptor);
+        }
+        else
+        {
+            await applicationManager.UpdateAsync(
+                cctvApplication,
+                cctvDescriptor);
+        }
     }
 }
