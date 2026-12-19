@@ -189,11 +189,26 @@ public static class IdentitySeeder
         };
 
         // Redirect URI
+        // Redirect URIs - Visual Studio
         cctvDescriptor.RedirectUris.Add(
             new Uri("https://localhost:7153/signin-oidc"));
 
         cctvDescriptor.PostLogoutRedirectUris.Add(
             new Uri("https://localhost:7153/signout-callback-oidc"));
+
+        // Redirect URIs - Docker development
+        cctvDescriptor.RedirectUris.Add(
+            new Uri("http://localhost:8084/signin-oidc"));
+
+        cctvDescriptor.PostLogoutRedirectUris.Add(
+            new Uri("http://localhost:8084/signout-callback-oidc"));
+
+        // Redirect URIs - Production
+        cctvDescriptor.RedirectUris.Add(
+            new Uri("https://cctv.kaifahmi.dev/signin-oidc"));
+
+        cctvDescriptor.PostLogoutRedirectUris.Add(
+            new Uri("https://cctv.kaifahmi.dev/signout-callback-oidc"));
 
         // Permissions
         cctvDescriptor.Permissions.Add(
