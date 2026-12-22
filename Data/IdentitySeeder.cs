@@ -252,5 +252,85 @@ public static class IdentitySeeder
                 cctvApplication,
                 cctvDescriptor);
         }
+
+
+        // Register Browser Music Player as an OpenIddict client
+        var musicPlayerApplication = await applicationManager
+            .FindByClientIdAsync("browser-music-player");
+
+        var musicPlayerClientSecret = Environment.GetEnvironmentVariable(
+            "MUSIC_PLAYER_OIDC_CLIENT_SECRET");
+
+        if (string.IsNullOrWhiteSpace(musicPlayerClientSecret))
+        {
+            throw new InvalidOperationException(
+                "Missing MUSIC_PLAYER_OIDC_CLIENT_SECRET environment variable.");
+        }
+
+        var musicPlayerDescriptor = new OpenIddictApplicationDescriptor
+        {
+            ClientId = "browser-music-player",
+            ClientSecret = musicPlayerClientSecret,
+            DisplayName = "Browser Music Player",
+            ClientType = OpenIddictConstants.ClientTypes.Confidential
+        };
+
+        // Production redirect URIs
+        musicPlayerDescriptor.RedirectUris.Add(
+            new Uri("https://music.kaifahmi.dev/signin-oidc"));
+
+        musicPlayerDescriptor.PostLogoutRedirectUris.Add(
+            new Uri("https://music.kaifahmi.dev/signout-callback-oidc"));
+
+        // Local development redirect URIs
+        musicPlayerDescriptor.RedirectUris.Add(
+            new Uri("https://localhost:8085/signin-oidc"));
+
+        musicPlayerDescriptor.PostLogoutRedirectUris.Add(
+            new Uri("https://localhost:8085/signout-callback-oidc"));
+
+        // Permissions
+        musicPlayerDescriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Endpoints.Authorization);
+
+        musicPlayerDescriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Endpoints.Token);
+
+        musicPlayerDescriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Endpoints.EndSession);
+
+        musicPlayerDescriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode);
+
+        musicPlayerDescriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.ResponseTypes.Code);
+
+        musicPlayerDescriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Scopes.Profile);
+
+        musicPlayerDescriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Scopes.Email);
+
+        musicPlayerDescriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Prefixes.Scope + "roles");
+
+        musicPlayerDescriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Prefixes.Scope + "openid");
+
+        // Require PKCE
+        musicPlayerDescriptor.Requirements.Add(
+            OpenIddictConstants.Requirements.Features.ProofKeyForCodeExchange);
+
+        if (musicPlayerApplication == null)
+        {
+            await applicationManager.CreateAsync(musicPlayerDescriptor);
+        }
+        else
+        {
+            await applicationManager.UpdateAsync(
+                musicPlayerApplication,
+                musicPlayerDescriptor);
+        }
+
     }
 }
