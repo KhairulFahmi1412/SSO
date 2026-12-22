@@ -8,16 +8,11 @@ services:
     restart: unless-stopped
     ports:
       - "8082:8080"
+    env_file:
+      - .env
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__DefaultConnection: "Host=sso-db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
-      SSO_ADMIN_EMAIL: ${SSO_ADMIN_EMAIL}
-      SSO_ADMIN_PASSWORD: ${SSO_ADMIN_PASSWORD}
-      SSO_ADMIN_USERNAME: ${SSO_ADMIN_USERNAME}
-      PAL_OIDC_CLIENT_SECRET: ${PAL_OIDC_CLIENT_SECRET}
-      CCTV_OIDC_CLIENT_SECRET: ${CCTV_OIDC_CLIENT_SECRET}
-      SSO_SIGNING_CERT_PASSWORD: ${SSO_SIGNING_CERT_PASSWORD}
-      SSO_ENCRYPTION_CERT_PASSWORD: ${SSO_ENCRYPTION_CERT_PASSWORD}
     depends_on:
       db:
         condition: service_healthy
@@ -38,7 +33,7 @@ services:
     volumes:
       - sso-postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -47,7 +42,7 @@ services:
 
 volumes:
   sso-postgres-data:
-  sso-data-protection-keys:    
+  sso-data-protection-keys:
 
 networks:
   cloudflare-network:
