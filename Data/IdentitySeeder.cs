@@ -284,10 +284,10 @@ public static class IdentitySeeder
 
         // Local development redirect URIs
         musicPlayerDescriptor.RedirectUris.Add(
-            new Uri("https://localhost:8085/signin-oidc"));
+            new Uri("https://localhost:7035/signin-oidc"));
 
         musicPlayerDescriptor.PostLogoutRedirectUris.Add(
-            new Uri("https://localhost:8085/signout-callback-oidc"));
+            new Uri("https://localhost:7035/signout-callback-oidc"));
 
         // Permissions
         musicPlayerDescriptor.Permissions.Add(
