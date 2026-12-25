@@ -5,11 +5,14 @@ using Microsoft.EntityFrameworkCore;
 using OpenIddict.EntityFrameworkCore;
 using SSO.Data;
 using SSO.Models;
+using SSO.Services;
 using System.Security.Cryptography.X509Certificates;
 
 DotNetEnv.Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Configuration.AddEnvironmentVariables();
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
@@ -30,6 +33,9 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 });
 
 builder.Services.AddControllersWithViews();
+
+//Turnstile service registration
+builder.Services.AddHttpClient<TurnstileService>();
 
 // PostgreSQL and OpenIddict database integration
 builder.Services.AddDbContext<ApplicationDbContext>(options =>

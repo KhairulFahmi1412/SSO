@@ -1,4 +1,4 @@
-﻿
+﻿using SSO.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using SSO.Models;
@@ -8,11 +8,14 @@ namespace SSO.Controllers;
 public class AccountController : Controller
 {
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly TurnstileService _turnstileService;
 
     public AccountController(
-        SignInManager<ApplicationUser> signInManager)
+        SignInManager<ApplicationUser> signInManager,
+        TurnstileService turnstileService)
     {
         _signInManager = signInManager;
+        _turnstileService = turnstileService;
     }
 
     [HttpGet]
@@ -37,9 +40,21 @@ public class AccountController : Controller
     public async Task<IActionResult> Login(
         string emailOrUsername,
         string password,
-        string? returnUrl = null)
+        string? returnUrl = null,
+        [FromForm(Name = "cf-turnstile-response")] string? turnstileToken = null)
     {
         ViewData["ReturnUrl"] = returnUrl;
+
+        var isHuman = await _turnstileService.VerifyTokenAsync(turnstileToken);
+
+        if (!isHuman)
+        {
+            ModelState.AddModelError(
+                string.Empty,
+                "Human verification failed. Please try again.");
+
+            return View();
+        }
 
         var user = await _signInManager.UserManager.FindByEmailAsync(emailOrUsername);
 
